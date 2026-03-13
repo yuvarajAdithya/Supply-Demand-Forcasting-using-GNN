@@ -6,10 +6,6 @@ import numpy as np
 import networkx as nx
 import plotly.graph_objects as go
 import plotly.express as px
-
-# ------------------------------
-# Plotly Template
-# ------------------------------
 template = "plotly_white"
 
 # ------------------------------
@@ -19,12 +15,22 @@ st.set_page_config(page_title="Advanced Supply Chain Dashboard", layout="wide")
 st.sidebar.title("Navigate Sections")
 
 # ------------------------------
-# Absolute Paths
+# Project-relative paths (works locally and on Streamlit Cloud)
 # ------------------------------
-PROJECT_ROOT = r"C:\Users\yuvar_2grespo\supply-chain-gnn-forecasting"
-NODES_PATH = os.path.join(PROJECT_ROOT, "raw dataset", "Nodes", "Nodes.csv")
-EDGES_PATH = os.path.join(PROJECT_ROOT, "raw dataset", "Edges", "Edges (Plant).csv")
-TIME_SERIES_PATH = os.path.join(PROJECT_ROOT, "raw dataset", "Temporal Data", "Unit", "Delivery To distributor.csv")
+from pathlib import Path
+
+# Get the repository root (one level up from streamlit_app)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Use correct capitalization as in the repository
+NODES_PATH = PROJECT_ROOT / "Raw Dataset" / "Nodes" / "Nodes.csv"
+EDGES_PATH = PROJECT_ROOT / "Raw Dataset" / "Edges" / "Edges (Plant).csv"
+TIME_SERIES_PATH = PROJECT_ROOT / "Raw Dataset" / "Temporal Data" / "Unit" / "Delivery To distributor.csv"
+
+# Convert Path objects to strings for pandas
+NODES_PATH = str(NODES_PATH)
+EDGES_PATH = str(EDGES_PATH)
+TIME_SERIES_PATH = str(TIME_SERIES_PATH)
 
 # ------------------------------
 # Load Files

@@ -3,7 +3,7 @@ from utils.process_data import load_supply_chain_graph
 from models.supply_chain_gnn import SupplyChainGNN
 
 # --- Load graph data ---
-data = load_supply_chain_graph("data/nodes.csv", "data/edges.csv", "data/time_series.csv")
+data = load_supply_chain_graph()
 
 # --- Initialize model ---
 model = SupplyChainGNN(input_dim=data.x.shape[1], hidden_dim=32, output_dim=1)
@@ -12,7 +12,7 @@ model.eval()
 
 # --- Run inference ---
 with torch.no_grad():
-    predictions = model(data).squeeze()
+    predictions = model(data.x, data.edge_index).squeeze()
 
 # Print sample predictions
 print("Sample predictions (first 10 nodes):")

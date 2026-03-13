@@ -1,0 +1,276 @@
+Slide 1 — Title Slide
+Title:
+Supply–Demand Forecasting using Graph Neural Networks (GNN)
+
+Subtitle / team block:
+Team:
+- Student A — Roll No: 12345
+- Student B — Roll No: 12346
+
+Faculty Guide:
+- Dr. Faculty Name
+
+Department / Institution:
+Department of Computer Science, Your Institution
+
+Footer (optional):
+- Project: Supply–Demand Forecasting using GNN
+- Date: <presentation date>
+- Repo / demo: github.com/yourusername/Supply-Demand-Forcasting-using-GNN
+
+Speaker notes:
+Introduce the project title, the team, faculty guide and institution. Say one line about project goal: “We build a GNN-based pipeline to forecast product demand across a supply chain to improve inventory decisions.”
+
+Suggested visual:
+Small institution logo or project illustration (center or bottom-right).
+
+---
+
+Slide 2 — Problem Overview
+Slide title:
+Problem Overview & Objectives
+
+Slide body (bullets):
+- Problem statement: Forecast short- to medium-term product demand at nodes (plants, storage locations, product groups) using historical transactional and network relationship data.
+- Motivation / real world importance:
+  - Reduce stockouts and overstock costs.
+  - Improve distribution planning and reorder policies.
+  - Provide node-level forecasts that consider relationships between products/locations.
+- Objectives:
+  - Create a graph representation of the supply chain (nodes = products/locations, edges = relationships).
+  - Train a GNN to predict demand per node for future time steps.
+  - Evaluate against time-series baselines (Prophet, ARIMA, MLP).
+- Success criteria: Lower MSE/MAE than baselines, stable predictions for sparse-data nodes.
+
+Speaker notes:
+Explain why graph structure matters (related nodes influence each other). Briefly say how better forecasts translate to business KPIs (inventory holding costs, fulfillment).
+
+Suggested visual:
+One-line problem statement and a small bullet list; optionally a short quote/statistic about inventory costs.
+
+---
+
+Slide 3 — System Architecture / Workflow
+Slide title:
+System Architecture — Data to Prediction
+
+Slide body (step flow or numbered bullets):
+1. Input
+   - Raw CSVs: Nodes.csv, NodesIndex.csv, Edge files, temporal transaction files (Production, Sales, Delivery, etc.)
+2. Preprocessing
+   - Clean timestamps, align units, aggregate to desired time window (daily/weekly).
+   - Normalize features, impute missing values.
+3. Graph construction
+   - Build graph: nodes = product/subgroup/storage/plant, edges = supply relationships or co-occurrence; attach node/time features.
+4. Feature engineering
+   - Rolling windows, lag features, holidays, weight/time features.
+5. Model
+   - Graph Neural Network (message passing) to produce node embeddings and per-node forecasts.
+6. Output / Deployment
+   - Predictions CSV, visualization via Streamlit dashboard, model artifact saved (.pth).
+
+Speaker notes:
+Walk through one end-to-end example: CSV ingestion → graph build → training → Streamlit demo. Mention code locations: `utils/process_data.py`, `models/supply_chain_gnn.py`, `train_gnn.py`, `streamlit_app/app.py`.
+
+Suggested visual:
+A horizontal diagram: Input → Preprocessing → Graph → GNN Model → Predictions / Streamlit. Use `fig/architecture.png` if available.
+
+---
+
+Slide 4 — Algorithm / Model Summary
+Slide title:
+Algorithm & Core Ideas
+
+Slide body:
+- Model family: Graph Neural Network (message-passing paradigm). Chosen because it captures relational structure between supply-chain entities.
+- Core message-passing (high-level):
+  - For node v at iteration t:
+    - Message aggregation: m_v^{(t)} = \sum_{u \in N(v)} M(h_u^{(t)}, e_{uv})
+    - Node update: h_v^{(t+1)} = U(h_v^{(t)}, m_v^{(t)})
+  - Readout to prediction: \hat{y}_v = R(h_v^{(T)})
+- Loss used (regression):
+  - Mean Squared Error: L = (1/N) \sum_{i=1}^N (y_i - \hat{y}_i)^2
+- Key choices & justification:
+  - Why GNN vs MLP: captures neighbor influence and topology effects.
+  - Why message passing: flexible aggregation (sum/mean/attention).
+  - Variants considered: GCN, GraphSAGE, GAT — final choice balances performance and complexity.
+
+Speaker notes:
+Briefly explain that M and U are learnable MLPs or attention modules. If using attention, mention interpretability via attention weights.
+
+Suggested visual:
+Small flowchart showing message → aggregate → update → predict; include the two formulas above as displayed math.
+
+---
+
+Slide 5 — Implementation Highlights
+Slide title:
+Implementation Highlights
+
+Slide body (bullets):
+- Languages & frameworks:
+  - Python 3.x, PyTorch, PyTorch Geometric (PyG) for local experiments, pandas, numpy, networkx.
+  - Streamlit for demo UI.
+- Important files:
+  - `utils/process_data.py` — data cleaning and graph construction
+  - `models/supply_chain_gnn.py` — GNN model definition
+  - `train_gnn.py` — training loop, metrics logging
+  - `streamlit_app/app.py` — demo and visualization
+- Dataset:
+  - Source: Project internal CSVs under `Raw Dataset/`.
+  - Types: Node tables, Edge tables, Temporal unit & weight time-series CSVs (Delivery, Production, Sales).
+  - Size (example): ~X nodes, ~Y edges, Z months of time-series (replace with actual numbers).
+- Training details (example):
+  - Train/val/test split by time (last N weeks for test).
+  - Batch size: 32 (or full-batch GNN), epochs: 100, optimizer: Adam, learning rate: 1e-3.
+- Reproducibility:
+  - Seed set, model saved as `models/supply_chain_gnn.pth`.
+
+Speaker notes:
+Replace example sizes & hyperparameters with exact values from your runs. Mention any environment/hardware notes (GPU used locally).
+
+Suggested visual:
+Screenshot of code or of the Streamlit UI (`streamlit_app/app.py`) and a small table listing tools & versions.
+
+---
+
+Slide 6 — Demonstration (Output Showcase)
+Slide title:
+Demonstration — Model Outputs
+
+Slide body (instructions for content to include):
+- Main visualization 1: Actual vs Predicted time series for a sample node (plot).
+- Visualization 2: Heatmap or network visualization showing predicted demand differences across nodes.
+- Visualization 3: Streamlit app screenshot showing interactive filters and prediction display.
+- Short explanation for each:
+  - Plot 1 explains prediction trend alignment and lag behavior.
+  - Network view highlights nodes that change most and propagation effects.
+  - UI screenshot shows how users interact to view forecasts for selected products/locations.
+
+Speaker notes:
+Walk through the plots: point out where model succeeded (captures peaks) and where it struggles (sudden spikes). Mention where to inspect raw data for anomalies.
+
+Suggested visuals:
+- `fig/model_output.png` — Actual vs Predicted
+- `fig/predictions_sample.png` — per-node sample predictions
+- `streamlit_app/screenshots/demo.png` — UI screenshot
+
+---
+
+Slide 7 — Comparative Analysis
+Slide title:
+Comparative Analysis — Baselines vs GNN
+
+Slide body (table template — fill with your measured values):
+- Table columns: Model | MSE | MAE | RMSE | Notes
+- Example rows (replace with real results):
+  - Baseline MLP | 2500 | 38 | 50 | Node-wise MLP ignoring graph
+  - Prophet | 2200 | 34 | 46 | Time-series per node
+  - ARIMA | 2400 | 36 | 49 | Classical time-series
+  - GNN (ours) | 1500 | 28 | 39 | Leverages relational info
+- Short summary:
+  - GNN reduced MSE by X% vs best baseline; improvements concentrated on nodes with sparse histories.
+
+Speaker notes:
+Explain how metrics were computed (time-based split, per-node aggregation). Emphasize where GNN improves (networked nodes, cold-start nodes).
+
+Suggested visual:
+One bar chart comparing MSE (or MAE) across models (`fig/comparison_chart.png`). Include table as a visual slide element.
+
+---
+
+Slide 8 — Result Interpretation
+Slide title:
+Result Interpretation & Analysis
+
+Slide body (bullets):
+- Key findings:
+  - GNN provides consistent error reduction for nodes connected to informative neighbors.
+  - Improvements are larger for nodes with sparse historical transactions.
+- Error analysis:
+  - Residuals concentrated around ±small value, but spikes when sudden demand shocks occur.
+  - Model underperforms for nodes with irregular external events not in features.
+- Strengths:
+  - Leverages graph topology, improves generalization across related nodes.
+- Limitations:
+  - Requires careful graph construction and edge definitions.
+  - PyG installation and GPU training can be complex on some platforms.
+- Suggested visual aids:
+  - Residual plot (predicted - actual) by node group.
+  - Feature importance or attention weights (if attention used).
+  - Error histogram.
+
+Speaker notes:
+Discuss one or two concrete sample cases — why the model succeeded and why it failed — and what datasets / features caused that.
+
+---
+
+Slide 9 — Future Enhancement
+Slide title:
+Future Work & Enhancements
+
+Slide body (bullets):
+- Model improvements:
+  - Hyperparameter optimization (Bayesian search / Optuna).
+  - Try attention layers (GAT) or temporal GNNs (TGNs) to better capture time dynamics.
+  - Ensemble GNN + time-series models for robust forecasts.
+- Data & features:
+  - Incorporate external signals: promotions, holidays, weather, lead-times.
+  - Increase temporal resolution and data volume.
+- Production and monitoring:
+  - Expose model via REST API, schedule periodic retraining, add prediction drift monitoring and alerting.
+  - Add prediction uncertainty (quantile regression or MC Dropout).
+- Usability:
+  - More interactive Streamlit features: scenario simulation, batch upload for evaluation.
+
+Speaker notes:
+Tie enhancements to concrete expected gains, e.g., “attention may improve interpretability and forecast accuracy on irregular patterns.”
+
+---
+
+Slide 10 — Conclusion
+Slide title:
+Conclusion
+
+Slide body (bullets / short paragraph):
+- Summary:
+  - Built an end-to-end pipeline for node-level supply-demand forecasting using a Graph Neural Network.
+  - The GNN outperformed time-series and MLP baselines on MSE/MAE (insert exact improvement %).
+- Achievements:
+  - Data pipeline, model implementation, training experiments, and a Streamlit demo were completed.
+- Final takeaway:
+  - Graph structure is valuable in supply-chain forecasting where relationships carry predictive signal.
+- Call to action:
+  - Next steps: finalize deployment, run larger experiments, collaborate with domain experts for feature signals.
+
+Speaker notes:
+Reiterate business impact and invite questions. Offer to show the demo live if time allows.
+
+---
+
+Slide 11 — References
+Slide title:
+References
+
+Slide body (sample citations — format in IEEE or APA; pick one and keep consistent):
+- Kipf, T. N., & Welling, M., “Semi-Supervised Classification with Graph Convolutional Networks,” ICLR, 2017.
+- Wu, Z., et al., “A Comprehensive Survey on Graph Neural Networks,” IEEE Transactions on Neural Networks and Learning Systems, 2021.
+- PyTorch: https://pytorch.org/ (accessed YYYY-MM-DD).
+- PyTorch Geometric: https://pytorch-geometric.readthedocs.io/ (accessed YYYY-MM-DD).
+- Prophet: Taylor, S. J. and Letham, B., “Forecasting at Scale,” American Statistician, 2018.
+- Dataset: Project internal CSVs (Raw Dataset folder, supply-chain CSVs).
+- Libraries: pandas, numpy, networkx, streamlit.
+
+Speaker notes:
+If a paper or dataset was used, include full citation lines. Replace YYYY-MM-DD with access date for URLs.
+
+---
+
+Design & Presentation tips (quick):
+- Keep each slide to 4–6 bullets; avoid dense paragraphs.
+- Use readable fonts (24–32 pt for titles, 18–22 pt for body bullets).
+- Use visuals: 1–2 plots per slide for results slides; diagrams for architecture.
+- Time management: With 11 slides, aim ~8–10 minutes total (≈45–60 seconds per slide) or adjust per assignment time.
+- Fill placeholders: Replace example numbers and names with real team names, numeric metrics, & dataset sizes before finalizing.
+
+You can now copy this file into Gamma or paste directly slide-by-slide.
